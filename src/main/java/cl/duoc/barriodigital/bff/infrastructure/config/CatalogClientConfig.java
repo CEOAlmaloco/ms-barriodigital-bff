@@ -1,5 +1,7 @@
 package cl.duoc.barriodigital.bff.infrastructure.config;
 
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenInterceptor;
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenIssuer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +24,7 @@ public class CatalogClientConfig {
 
     /** Crea el RestClient de catalog con esos timeouts. */
     @Bean
-    RestClient catalogRestClient(@Value("${barriodigital.catalog.base-url}") String baseUrl) {
+    RestClient catalogRestClient(@Value("${barriodigital.catalog.base-url}") String baseUrl, ServiceTokenIssuer tokenIssuer) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(CONNECT_TIMEOUT)
                 .build();
@@ -32,6 +34,7 @@ public class CatalogClientConfig {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
+                .requestInterceptor(new ServiceTokenInterceptor(tokenIssuer, "catalog"))
                 .build();
     }
 }

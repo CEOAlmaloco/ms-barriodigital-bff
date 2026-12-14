@@ -1,5 +1,7 @@
 package cl.duoc.barriodigital.bff.infrastructure.config;
 
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenInterceptor;
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenIssuer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,7 +18,7 @@ public class AuditClientConfig {
 
     /** Crea el RestClient con la URL de audit. */
     @Bean
-    RestClient auditRestClient(@Value("${barriodigital.audit.base-url}") String baseUrl) {
+    RestClient auditRestClient(@Value("${barriodigital.audit.base-url}") String baseUrl, ServiceTokenIssuer tokenIssuer) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(CatalogClientConfig.CONNECT_TIMEOUT)
                 .build();
@@ -26,6 +28,7 @@ public class AuditClientConfig {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
+                .requestInterceptor(new ServiceTokenInterceptor(tokenIssuer, "audit"))
                 .build();
     }
 }

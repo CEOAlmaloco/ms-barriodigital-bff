@@ -41,7 +41,6 @@ class AuditProxyServiceTest {
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header(CatalogCaller.HEADER_USER_ID, "auditor-1"))
                 .andExpect(header(CatalogCaller.HEADER_USER_ROLES, "Auditor"))
-                .andExpect(request -> assertNull(request.getHeaders().getFirst(DownstreamHeaders.HEADER_INTERNAL_TOKEN)))
                 .andRespond(withSuccess("{\"content\":[]}", MediaType.APPLICATION_JSON));
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/audit/events");

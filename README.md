@@ -133,7 +133,7 @@ El BFF arma `X-User-Roles` desde el claim `roles` del token, igual que en catalo
 
 | Ruta | Roles | Downstream | Headers |
 |---|---|---|---|
-| `/api/kafka/**` | Admin | `KAFKA_ADMIN_BASE_URL` | identidad + `X-Internal-Token` + `X-Source-Ip` |
+| `/api/kafka/**` | Admin | `KAFKA_ADMIN_BASE_URL` | identidad firmada + `X-Source-Ip` |
 | `/api/report/kpis`, `/api/report/top-procedures` | Admin, Auditor | `REPORT_BASE_URL` | `X-User-Id`, `X-User-Roles` |
 | `/api/report/sla`, `/api/report/sla/**`, `/api/report/map-points` | Funcionario, Admin, Auditor | `REPORT_BASE_URL` | `X-User-Id`, `X-User-Roles` |
 | `/api/audit/**` | Admin, Auditor | `AUDIT_BASE_URL` | `X-User-Id`, `X-User-Roles` |
@@ -277,7 +277,9 @@ La imagen no incluye secretos. Entra y la URL de requests van por env.
 | `KAFKA_ADMIN_BASE_URL` | `http://localhost:8085` (local) o `http://kafka-admin:8085` (compose) |
 | `REPORT_BASE_URL` | `http://localhost:8086` (local) o `http://report:8086` (compose) |
 | `AUDIT_BASE_URL` | `http://localhost:8087` (local) o `http://audit:8087` (compose) |
-| `INTERNAL_TOKEN` | mismo valor que mq-admin y kafka-admin |
+| `GATEWAY_SECRET` | secreto del Gateway (`X-Gateway-Secret`); obligatorio salvo perfil `dev` o `GATEWAY_SECRET_REQUIRED=false`. Admite `nuevo,viejo` al rotar |
+| `BFF_SIGNING_KEYS` / `BFF_SIGNING_KEYS_FILE` | claves RSA PKCS8 (DER, base64, separadas por coma; la primera firma). El archivo se relee al cambiar. Vacío: clave efímera, solo desarrollo |
+| `RATE_LIMIT_PUBLIC_PER_MIN` / `RATE_LIMIT_AUTH_PER_MIN` / `RATE_LIMIT_ENABLED` | límite por IP y minuto: `20` sin token, `300` con token. Al superarlo, 429 con `Retry-After` |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` |
 
 ```powershell
@@ -343,3 +345,10 @@ Release no identifica la jornada original ni aplica reset: una compensación de 
 Los logs de coordinación contienen fase, id de trámite, tipo, intento local, HTTP conocido, categoría y resultado de compensación. No incluyen tokens, headers completos, payload, solicitante, dirección ni motivo. Los logs no recuperan cupos.
 
 Pruebas: `.\mvnw.cmd verify`, con Mockito, MockMvc y MockRestServiceServer. Los mocks comprueban orden y clasificación, no integración real. La concurrencia de Requests se prueba con transacciones independientes en H2; falta validarla en Oracle desplegado. El contrato `barriodigital-infra/docs/contratos/catalog-cupos.md` requiere una actualización coordinada sobre rechazos confirmados, incertidumbre, códigos y límites; no se modifica en esta tarea.
+
+## Borde seguro e identidad firmada (EP3.5-07)
+
+- **Solo por el Gateway.** `GatewaySecretFilter` responde 403 si falta `X-Gateway-Secret` o no coincide (salvo `/actuator/health` y `/internal/jwks.json`).
+- **Identidad firmada.** `ServiceTokenInterceptor` agrega `Authorization: Bearer` a cada llamada a un servicio: JWT RS256 de 60 s, audiencia del servicio destino y los `X-User-*`/`X-Source-Ip` en el claim `hdr`. Reemplaza a `X-Internal-Token`. Las claves públicas salen en `/internal/jwks.json` (no se publica hacia afuera ni en el contrato OpenAPI).
+- **Rotación.** Anteponer una clave nueva a `BFF_SIGNING_KEYS` (o al archivo): se firma con la nueva y la anterior sigue en el JWKS hasta que se retire.
+- **Límites.** `RateLimitFilter` (dentro de la cadena de seguridad, tras CORS) cuenta por `X-Source-Ip`; `Retry-After` va expuesto por CORS.

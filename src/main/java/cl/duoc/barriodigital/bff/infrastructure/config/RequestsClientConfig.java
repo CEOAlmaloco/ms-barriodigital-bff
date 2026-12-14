@@ -1,5 +1,7 @@
 package cl.duoc.barriodigital.bff.infrastructure.config;
 
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenInterceptor;
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenIssuer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +24,8 @@ public class RequestsClientConfig {
     RestClient requestsRestClient(
             @Value("${barriodigital.requests.base-url}") String baseUrl,
             @Value("${barriodigital.requests.connect-timeout:2s}") Duration connectTimeout,
-            @Value("${barriodigital.requests.read-timeout:3s}") Duration readTimeout
+            @Value("${barriodigital.requests.read-timeout:3s}") Duration readTimeout,
+            ServiceTokenIssuer tokenIssuer
     ) {
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(connectTimeout).build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
@@ -31,6 +34,7 @@ public class RequestsClientConfig {
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
                 .requestInterceptor(new RequestsUserNameInterceptor())
+                .requestInterceptor(new ServiceTokenInterceptor(tokenIssuer, "requests"))
                 .build();
     }
 }

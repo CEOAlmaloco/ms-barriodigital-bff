@@ -1,5 +1,7 @@
 package cl.duoc.barriodigital.bff.infrastructure.config;
 
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenInterceptor;
+import cl.duoc.barriodigital.bff.infrastructure.edge.ServiceTokenIssuer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,7 +19,7 @@ public class MqAdminClientConfig {
 
     /** Crea el RestClient con la URL de mq-admin y esos timeouts. */
     @Bean
-    RestClient mqAdminRestClient(@Value("${barriodigital.mq-admin.base-url}") String baseUrl) {
+    RestClient mqAdminRestClient(@Value("${barriodigital.mq-admin.base-url}") String baseUrl, ServiceTokenIssuer tokenIssuer) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(CatalogClientConfig.CONNECT_TIMEOUT)
                 .build();
@@ -27,6 +29,7 @@ public class MqAdminClientConfig {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
+                .requestInterceptor(new ServiceTokenInterceptor(tokenIssuer, "mq-admin"))
                 .build();
     }
 }
