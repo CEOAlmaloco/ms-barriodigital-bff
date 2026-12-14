@@ -20,7 +20,7 @@ final class RequestsUserNameInterceptor implements ClientHttpRequestInterceptor 
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution)
             throws IOException {
-        if (!request.getHeaders().containsKey(CatalogCaller.HEADER_USER_NAME)) {
+        if (!request.getHeaders().containsHeader(CatalogCaller.HEADER_USER_NAME)) {
             String name = CatalogCaller.identity(SecurityContextHolder.getContext().getAuthentication()).userName();
             if (name != null) {
                 request.getHeaders().set(CatalogCaller.HEADER_USER_NAME, name);
