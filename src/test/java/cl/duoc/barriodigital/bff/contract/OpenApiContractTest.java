@@ -13,6 +13,8 @@ import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.configuration.SpringDocSecurityConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration;
+import cl.duoc.barriodigital.bff.infrastructure.edge.EdgeProperties;
+import cl.duoc.barriodigital.bff.infrastructure.edge.EdgeProperties;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
@@ -47,6 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "springdoc.api-docs.version=openapi_3_0",
         "spring.autoconfigure.exclude=org.springframework.boot.security.oauth2.server.resource.autoconfigure.web.OAuth2ResourceServerWebSecurityAutoConfiguration",
         "springdoc.writer-with-order-by-keys=true",
+        "springdoc.paths-to-exclude=/internal/**",
         "springdoc.writer-with-default-pretty-printer=true"
 })
 @AutoConfigureMockMvc(addFilters = false)
@@ -56,7 +59,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         SpringDocSecurityConfiguration.class,
         SpringDocWebMvcConfiguration.class
 })
-@Import({OpenApiContractTest.ContractInfo.class, OpenApiContractTest.MockMissingDependencies.class})
+@Import({OpenApiContractTest.ContractInfo.class, OpenApiContractTest.MockMissingDependencies.class, EdgeProperties.class})
 class OpenApiContractTest {
 
     private static final Path CONTRACT = Path.of("contracts", "openapi.json");

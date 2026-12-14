@@ -7,7 +7,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import cl.duoc.barriodigital.bff.infrastructure.edge.EdgeProperties;
+import cl.duoc.barriodigital.bff.infrastructure.edge.JwksController;
+import cl.duoc.barriodigital.bff.infrastructure.edge.RateLimitFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.web.filter.CorsFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
@@ -30,14 +34,15 @@ public class AzureSecurityConfig {
         @Bean
         SecurityFilterChain azureSecurityFilterChain(
                 HttpSecurity http,
-                BarrioRoleGateFilter barrioRoleGateFilter
+                BarrioRoleGateFilter barrioRoleGateFilter,
+                EdgeProperties edgeProperties
         ) throws Exception {
                 http
                                 .csrf(csrf -> csrf.disable())
                                 .cors(Customizer.withDefaults())
                                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                                                .requestMatchers("/actuator/health", "/actuator/health/**", JwksController.PATH).permitAll()
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/requests")
                                                 .hasRole("Vecino")
@@ -90,6 +95,7 @@ public class AzureSecurityConfig {
                                 .exceptionHandling(ex -> ex
                                                 .authenticationEntryPoint(unauthorizedEntryPoint())
                                                 .accessDeniedHandler(forbiddenEntryPoint()))
+                                .addFilterAfter(new RateLimitFilter(edgeProperties), CorsFilter.class)
                                 .addFilterAfter(barrioRoleGateFilter, BearerTokenAuthenticationFilter.class);
                 return http.build();
         }

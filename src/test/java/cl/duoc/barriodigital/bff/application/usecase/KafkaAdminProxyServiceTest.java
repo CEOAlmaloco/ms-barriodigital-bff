@@ -1,6 +1,5 @@
 package cl.duoc.barriodigital.bff.application.usecase;
 
-import cl.duoc.barriodigital.bff.infrastructure.config.InternalTokenProperties;
 import cl.duoc.barriodigital.bff.adapter.in.web.CatalogCaller;
 import cl.duoc.barriodigital.bff.adapter.in.web.DownstreamHeaders;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,16 +27,13 @@ class KafkaAdminProxyServiceTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        InternalTokenProperties token = new InternalTokenProperties();
-        token.setInternalToken("secret-interno");
-        service = new KafkaAdminProxyService(builder.baseUrl("http://kafka-test").build(), token);
+        service = new KafkaAdminProxyService(builder.baseUrl("http://kafka-test").build());
     }
 
     @Test
-    void reenviaTokenInternoEIpDelGateway() {
+    void reenviaIpDelGateway() {
         server.expect(requestTo("http://kafka-test/api/kafka/topics"))
                 .andExpect(method(HttpMethod.GET))
-                .andExpect(header(DownstreamHeaders.HEADER_INTERNAL_TOKEN, "secret-interno"))
                 .andExpect(header(DownstreamHeaders.HEADER_SOURCE_IP, "203.0.113.25"))
                 .andExpect(request -> assertNull(request.getHeaders().getFirst("X-Forwarded-For")))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
@@ -55,7 +51,6 @@ class KafkaAdminProxyServiceTest {
     void sinIpDelGatewayNoMandaHeaderDeIp() {
         server.expect(requestTo("http://kafka-test/api/kafka/topics"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(header(DownstreamHeaders.HEADER_INTERNAL_TOKEN, "secret-interno"))
                 .andExpect(request -> assertNull(request.getHeaders().getFirst(DownstreamHeaders.HEADER_SOURCE_IP)))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 

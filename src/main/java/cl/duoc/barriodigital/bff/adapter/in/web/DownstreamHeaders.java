@@ -9,7 +9,6 @@ import org.springframework.http.HttpHeaders;
  */
 public final class DownstreamHeaders {
 
-    public static final String HEADER_INTERNAL_TOKEN = "X-Internal-Token";
     public static final String HEADER_SOURCE_IP = "X-Source-Ip";
 
     private DownstreamHeaders() {
@@ -24,14 +23,6 @@ public final class DownstreamHeaders {
             return null;
         }
         return readable(request.getHeader(HEADER_SOURCE_IP));
-    }
-
-    /** Agrega el token interno si está configurado. */
-    public static void applyInternalToken(HttpHeaders headers, String token) {
-        String value = readable(token);
-        if (value != null) {
-            headers.set(HEADER_INTERNAL_TOKEN, value);
-        }
     }
 
     /** Agrega {@code X-Source-Ip} solo si hay valor. */

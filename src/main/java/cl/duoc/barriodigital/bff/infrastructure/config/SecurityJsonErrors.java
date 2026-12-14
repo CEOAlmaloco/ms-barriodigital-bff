@@ -11,14 +11,14 @@ import java.nio.charset.StandardCharsets;
  * Escribe los errores de seguridad en JSON.
  * Así un 401 o un 403 tienen la misma forma que el resto de los errores del BFF.
  */
-final class SecurityJsonErrors {
+public final class SecurityJsonErrors {
 
     /** No se instancia: solo se usa {@link #write}. */
     private SecurityJsonErrors() {
     }
 
     /** Escribe status, error, message y path en la respuesta. */
-    static void write(HttpServletRequest request, HttpServletResponse response, int status, String error, String message)
+    public static void write(HttpServletRequest request, HttpServletResponse response, int status, String error, String message)
             throws IOException {
         response.setStatus(status);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

@@ -1,0 +1,4 @@
+barriodigital:
+  edge:
+    # Desarrollo local: no hay Gateway delante.
+    gateway-secret-required: false
