@@ -42,7 +42,6 @@ class ReportProxyServiceTest {
                 .andExpect(header(CatalogCaller.HEADER_USER_ID, "func-1"))
                 .andExpect(header(CatalogCaller.HEADER_USER_ROLES, "Funcionario"))
                 .andExpect(request -> assertNull(request.getHeaders().getFirst(CatalogCaller.HEADER_USER_NAME)))
-                .andExpect(request -> assertNull(request.getHeaders().getFirst(DownstreamHeaders.HEADER_INTERNAL_TOKEN)))
                 .andExpect(request -> assertNull(request.getHeaders().getFirst("Authorization")))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 

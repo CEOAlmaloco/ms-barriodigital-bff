@@ -43,9 +43,19 @@ barriodigital:
     base-url: ${REPORT_BASE_URL:http://localhost:8086}
   audit:
     base-url: ${AUDIT_BASE_URL:http://localhost:8087}
-  security:
-    # Token compartido con mq-admin y kafka-admin (EP3-43). Nunca viaja al browser.
-    internal-token: ${INTERNAL_TOKEN:}
+  edge:
+    # EP3.5-07. GATEWAY_SECRET lo escribe el Gateway en X-Gateway-Secret; sin el, el BFF no arranca.
+    gateway-secret: ${GATEWAY_SECRET:}
+    gateway-secret-required: ${GATEWAY_SECRET_REQUIRED:true}
+    # RSA PKCS8 DER base64, separadas por coma; la primera firma. Vacio = clave efimera (solo dev).
+    signing-keys: ${BFF_SIGNING_KEYS:}
+    # Si existe, manda sobre signing-keys y se relee al cambiar (rotacion sin reiniciar).
+    signing-keys-file: ${BFF_SIGNING_KEYS_FILE:}
+    token-ttl: ${BFF_TOKEN_TTL:60s}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      public-per-minute: ${RATE_LIMIT_PUBLIC_PER_MIN:20}
+      authenticated-per-minute: ${RATE_LIMIT_AUTH_PER_MIN:300}
 
 management:
   endpoints:

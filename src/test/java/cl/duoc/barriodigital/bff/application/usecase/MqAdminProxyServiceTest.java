@@ -1,6 +1,5 @@
 package cl.duoc.barriodigital.bff.application.usecase;
 
-import cl.duoc.barriodigital.bff.infrastructure.config.InternalTokenProperties;
 import cl.duoc.barriodigital.bff.adapter.in.web.CatalogCaller;
 import cl.duoc.barriodigital.bff.adapter.in.web.DownstreamHeaders;
 
@@ -38,16 +37,13 @@ class MqAdminProxyServiceTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        InternalTokenProperties token = new InternalTokenProperties();
-        token.setInternalToken("secret-interno");
-        service = new MqAdminProxyService(builder.baseUrl("http://mq-test").build(), token);
+        service = new MqAdminProxyService(builder.baseUrl("http://mq-test").build());
     }
 
     @Test
-    void reenviaTokenInternoEIpDelGateway() {
+    void reenviaIpDelGateway() {
         server.expect(requestTo("http://mq-test/api/mq/queues"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(header(DownstreamHeaders.HEADER_INTERNAL_TOKEN, "secret-interno"))
                 .andExpect(header(DownstreamHeaders.HEADER_SOURCE_IP, "203.0.113.25"))
                 .andExpect(request -> assertNull(request.getHeaders().getFirst("X-Forwarded-For")))
                 .andRespond(withSuccess("{\"name\":\"q.demo\"}", MediaType.APPLICATION_JSON));
@@ -70,7 +66,6 @@ class MqAdminProxyServiceTest {
     void sinIpDelGatewayNoMandaHeaderDeIp() {
         server.expect(requestTo("http://mq-test/api/mq/queues"))
                 .andExpect(method(HttpMethod.GET))
-                .andExpect(header(DownstreamHeaders.HEADER_INTERNAL_TOKEN, "secret-interno"))
                 .andExpect(request -> assertNull(request.getHeaders().getFirst(DownstreamHeaders.HEADER_SOURCE_IP)))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 

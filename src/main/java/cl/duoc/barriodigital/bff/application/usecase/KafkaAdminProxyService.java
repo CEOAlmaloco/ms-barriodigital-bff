@@ -1,6 +1,5 @@
 package cl.duoc.barriodigital.bff.application.usecase;
 
-import cl.duoc.barriodigital.bff.infrastructure.config.InternalTokenProperties;
 import cl.duoc.barriodigital.bff.adapter.in.web.CatalogCaller;
 import cl.duoc.barriodigital.bff.adapter.in.web.DownstreamHeaders;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,18 +31,15 @@ public class KafkaAdminProxyService {
     public static final String GENERIC_ERROR = "No pudimos procesar la solicitud. Intenta nuevamente.";
 
     private final RestClient kafkaAdminRestClient;
-    private final InternalTokenProperties internalTokenProperties;
 
-    /** Recibe el cliente HTTP y el token interno. */
+    /** Recibe el cliente HTTP de kafka-admin (firma la identidad en cada llamada). */
     public KafkaAdminProxyService(
-            @Qualifier("kafkaAdminRestClient") RestClient kafkaAdminRestClient,
-            InternalTokenProperties internalTokenProperties
+            @Qualifier("kafkaAdminRestClient") RestClient kafkaAdminRestClient
     ) {
         this.kafkaAdminRestClient = kafkaAdminRestClient;
-        this.internalTokenProperties = internalTokenProperties;
     }
 
-    /** Reenvía con identidad, {@code X-Internal-Token} y {@code X-Source-Ip}. */
+    /** Reenvía con identidad y {@code X-Source-Ip}. */
     public ResponseEntity<byte[]> forward(
             HttpServletRequest request, byte[] body, CatalogCaller.Identity identity
     ) {
@@ -79,7 +75,6 @@ public class KafkaAdminProxyService {
                 headers.set(CatalogCaller.HEADER_USER_NAME, identity.userName());
             }
         }
-        DownstreamHeaders.applyInternalToken(headers, internalTokenProperties.getInternalToken());
         DownstreamHeaders.applySourceIp(headers, DownstreamHeaders.sourceIp(request));
         if (request.getContentType() != null) {
             headers.set(HttpHeaders.CONTENT_TYPE, request.getContentType());

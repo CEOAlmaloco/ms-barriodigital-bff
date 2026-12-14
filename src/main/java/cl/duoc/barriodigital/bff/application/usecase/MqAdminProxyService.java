@@ -1,6 +1,5 @@
 package cl.duoc.barriodigital.bff.application.usecase;
 
-import cl.duoc.barriodigital.bff.infrastructure.config.InternalTokenProperties;
 import cl.duoc.barriodigital.bff.adapter.in.web.CatalogCaller;
 import cl.duoc.barriodigital.bff.adapter.in.web.DownstreamHeaders;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,15 +33,12 @@ public class MqAdminProxyService {
     public static final String GENERIC_ERROR = "No pudimos procesar la solicitud. Intenta nuevamente.";
 
     private final RestClient mqAdminRestClient;
-    private final InternalTokenProperties internalTokenProperties;
 
-    /** Recibe el cliente HTTP de mq-admin y el token interno. */
+    /** Recibe el cliente HTTP de mq-admin (firma la identidad en cada llamada). */
     public MqAdminProxyService(
-            @Qualifier("mqAdminRestClient") RestClient mqAdminRestClient,
-            InternalTokenProperties internalTokenProperties
+            @Qualifier("mqAdminRestClient") RestClient mqAdminRestClient
     ) {
         this.mqAdminRestClient = mqAdminRestClient;
-        this.internalTokenProperties = internalTokenProperties;
     }
 
     /** Reenvía la petición con el rol en {@code X-User-Roles}. */
@@ -72,7 +68,7 @@ public class MqAdminProxyService {
         }
     }
 
-    /** Copia identidad, token interno, IP de origen y Content-Type. No copia Authorization. */
+    /** Copia identidad, IP de origen y Content-Type. No copia Authorization. */
     private void copyHeaders(
             HttpHeaders headers, HttpServletRequest request, CatalogCaller.Identity identity
     ) {
@@ -87,7 +83,6 @@ public class MqAdminProxyService {
                 headers.set(CatalogCaller.HEADER_USER_NAME, identity.userName());
             }
         }
-        DownstreamHeaders.applyInternalToken(headers, internalTokenProperties.getInternalToken());
         DownstreamHeaders.applySourceIp(headers, DownstreamHeaders.sourceIp(request));
         if (request.getContentType() != null) {
             headers.set(HttpHeaders.CONTENT_TYPE, request.getContentType());
