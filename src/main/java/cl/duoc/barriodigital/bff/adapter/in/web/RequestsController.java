@@ -271,7 +271,8 @@ public class RequestsController {
         }
         String roles = jwt == null ? resolveRoles(null) : authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
+                .filter(role -> role.startsWith("ROLE_"))
+                .map(role -> role.substring(5))
                 .collect(Collectors.joining(","));
         String name = jwt == null ? null : encodeUserName(resolveUserName(jwt));
         return statusOrchestration.updateStatus(id, payload, resolveUserId(jwt), roles, name);

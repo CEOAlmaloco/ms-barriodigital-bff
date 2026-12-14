@@ -116,7 +116,8 @@ public final class CatalogCaller {
     private static String joinAuthorities(Authentication authentication) {
         String joined = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .map(role -> role.startsWith("ROLE_") ? role.substring("ROLE_".length()) : role)
+                .filter(role -> role.startsWith("ROLE_"))
+                .map(role -> role.substring("ROLE_".length()))
                 .filter(role -> !role.isBlank())
                 .collect(Collectors.joining(","));
         return joined.isEmpty() ? null : joined;
